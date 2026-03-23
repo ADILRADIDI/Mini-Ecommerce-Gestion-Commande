@@ -10,9 +10,11 @@
  * 5. Add error handling middleware
  */
 
+require('dotenv').config({path: '../../.env'});
 const express = require('express');
 const cors = require('cors');
-require('dotenv').config();
+const {createProxyMiddleware} = require('http-proxy-middleware')
+
 
 const app = express();
 
@@ -27,17 +29,35 @@ app.use(cors({
 }));
 
 // Body Parser
-app.use(express.json());
+// app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // ========================================
-// ROUTES
+// ROUTES PROXY
 // ========================================
+  // USER
+app.use('/api/users', createProxyMiddleware({
+  target: process.env.USER_SERVICE_URL,
+  changeOrigin: true,
+}))
 
-// TODO: Add routes for:
-// - User Service (/api/users)
-// - Product Service (/api/products)
-// - Order Service (/api/orders)
+  // PRODUCT
+app.use('/api/products', createProxyMiddleware({
+  // target: process.env.PRODUCT_SERVICE_URL,
+  target: 'http://localhost:3002',
+  changeOrigin: true,
+  pathRewrite: {
+  '^/api/products': '/api/products'
+}
+}))
+
+  // ORDER
+app.use('/api/orders', createProxyMiddleware({
+  target: process.env.ORDER_SERVICE_URL,
+  changeOrigin: true,
+ 
+}))
+
 
 // Health Check
 app.get('/health', (req, res) => {
@@ -48,7 +68,10 @@ app.get('/health', (req, res) => {
 // ERROR HANDLING
 // ========================================
 
-// TODO: Implement centralized error handling middleware
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ message: 'Gateway Error' });
+});
 
 // ========================================
 // SERVER SETUP
