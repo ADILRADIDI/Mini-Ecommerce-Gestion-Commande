@@ -12,10 +12,12 @@
  * 7. Setup error handling
  * 8. Add input validation
  */
-
+require('dotenv').config({path:'../../.env'});
 const express = require('express');
-const mongoose = require('mongoose');
-require('dotenv').config();
+const connectDB = require('./config/db');
+const productRoutes = require('./routes/productRoutes')
+const errorHandler = require('./middlewares/errorMiddleware')
+
 
 const app = express();
 
@@ -30,8 +32,7 @@ app.use(express.urlencoded({ extended: true }));
 // DATABASE CONNECTION
 // ========================================
 
-// TODO: Connect to MongoDB
-const mongoUri = process.env.MONGODB_URI || 'mongodb://admin:admin123@localhost:27017/products?authSource=admin';
+connectDB();
 
 // ========================================
 // MODELS
@@ -44,7 +45,7 @@ const mongoUri = process.env.MONGODB_URI || 'mongodb://admin:admin123@localhost:
 // ROUTES
 // ========================================
 
-// Health Check
+app.use('/api/products', productRoutes)
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'OK', service: 'product-service' });
 });
@@ -62,7 +63,7 @@ app.get('/health', (req, res) => {
 // ERROR HANDLING
 // ========================================
 
-// TODO: Implement centralized error handling middleware
+app.use(errorHandler)
 
 // ========================================
 // SERVER SETUP

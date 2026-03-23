@@ -14,11 +14,11 @@
  * 9. Setup error handling
  * 10. Add input validation
  */
-
+require('dotenv').config({ path: '../../.env' });
 const express = require('express');
-const mongoose = require('mongoose');
-const axios = require('axios');
-require('dotenv').config();
+const connectDB = require('./config/db');
+const orderRoutes = require('./routes/orderRoutes');
+const errorHandler = require('./middlewares/errorMiddleware')
 
 const app = express();
 
@@ -33,15 +33,9 @@ app.use(express.urlencoded({ extended: true }));
 // DATABASE CONNECTION
 // ========================================
 
-// TODO: Connect to MongoDB
-const mongoUri = process.env.MONGODB_URI || 'mongodb://admin:admin123@localhost:27017/orders?authSource=admin';
+connectDB()
 
-// ========================================
-// SERVICE ENDPOINTS
-// ========================================
 
-const USER_SERVICE_URL = process.env.USER_SERVICE_URL || 'http://localhost:3001';
-const PRODUCT_SERVICE_URL = process.env.PRODUCT_SERVICE_URL || 'http://localhost:3002';
 
 // ========================================
 // MODELS
@@ -54,9 +48,13 @@ const PRODUCT_SERVICE_URL = process.env.PRODUCT_SERVICE_URL || 'http://localhost
 // ROUTES
 // ========================================
 
-// Health Check
+app.use('/api/orders',orderRoutes)
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'OK', service: 'order-service' });
+});
+
+app.get('/user', (req, res) => {
+  res.status(200).json({ user: req.user });
 });
 
 // TODO: Implement routes:
@@ -80,7 +78,7 @@ app.get('/health', (req, res) => {
 // ERROR HANDLING
 // ========================================
 
-// TODO: Implement centralized error handling middleware
+app.use(errorHandler)
 
 // ========================================
 // SERVER SETUP
